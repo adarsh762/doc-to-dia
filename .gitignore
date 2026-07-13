@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+
+# Environment variables (contains your API key — never commit this)
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS junk files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/

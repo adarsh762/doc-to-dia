@@ -1,0 +1,9 @@
+flask
+groq
+python-dotenv
+PyPDF2
+pytesseract
+pdf2image
+python-docx
+Pillow
+gunicorn

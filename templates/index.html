@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Documentation → Diagrams</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ffd6e8; --purple: #e6d9ff; --yellow: #fff3c4; --mint: #d4f7e0; --ink: #3a2e4d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      max-width: 960px; margin: 40px auto; background: #fffdf9; color: var(--ink); padding: 0 20px;
+    }
+    h1 { font-family: 'Baloo 2', sans-serif; font-size: 2.2em; display: flex; align-items: center; gap: 12px; }
+    .subtitle { color: #8a7ba0; margin-top: -8px; font-size: 1.05em; }
+    .tabs { display: flex; gap: 8px; margin-top: 20px; }
+    .tab-btn {
+      font-family: 'Baloo 2', sans-serif; background: white; color: var(--ink);
+      border: 2px solid var(--purple); padding: 8px 18px; border-radius: 12px 12px 0 0;
+      cursor: pointer; font-size: 0.95em;
+    }
+    .tab-btn.active { background: var(--purple); }
+    .upload-card {
+      background: var(--purple); border-radius: 0 20px 20px 20px; padding: 24px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .upload-card.hidden { display: none; }
+    input[type="file"] { background: white; padding: 8px 14px; border-radius: 12px; border: 2px dashed #b9a6d6; }
+    textarea {
+      width: 100%; min-height: 140px; font-family: 'Quicksand', sans-serif; font-size: 1em;
+      padding: 14px; border-radius: 14px; border: 2px dashed #b9a6d6; resize: vertical;
+    }
+    button {
+      font-family: 'Baloo 2', sans-serif; background: #ff8fab; color: white; border: none;
+      padding: 12px 22px; border-radius: 14px; font-size: 1em; cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease; white-space: nowrap;
+    }
+    button:hover { transform: scale(1.05); background: #ff6f9c; }
+    button:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+    .small-btn { background: white; color: var(--ink); border: 2px solid #eee; padding: 6px 12px; font-size: 0.85em; border-radius: 10px; }
+    .small-btn:hover { background: #f6f6f6; transform: scale(1.03); }
+    .small-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    #status { font-weight: 600; display: flex; align-items: center; gap: 10px; min-height: 24px; }
+    .spinner {
+      width: 20px; height: 20px; border: 3px solid #eee; border-top: 3px solid #ff8fab;
+      border-radius: 50%; animation: spin 0.8s linear infinite; display: none;
+    }
+    .spinner.active { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .diagram-box {
+      background: white; border: 2px solid #f2eafc; padding: 24px; margin-top: 24px;
+      border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); min-height: 100px;
+    }
+    .diagram-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .diagram-title { display: flex; align-items: center; gap: 10px; font-family: 'Baloo 2', sans-serif; font-size: 1.3em; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4em; }
+    .avatar.flow { background: var(--mint); }
+    .avatar.seq { background: var(--pink); }
+    .avatar.arch { background: var(--yellow); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .placeholder { color: #b9a6d6; font-style: italic; padding: 20px 0; }
+    .error-box { color: #8a3b12; background: #fff3e0; padding: 14px; border-radius: 12px; }
+    .error-box pre { white-space: pre-wrap; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #eee; font-size: 0.85em; }
+    .error-box a { color: #ff6f9c; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>📄 Documentation <span>→</span> 🎨 Diagrams</h1>
+  <p class="subtitle">Upload your docs, meet your diagram buddies below!</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabFileBtn" onclick="switchTab('file')">📎 Upload File</button>
+    <button class="tab-btn" id="tabTextBtn" onclick="switchTab('text')">✍️ Paste Text</button>
+  </div>
+
+  <div class="upload-card" id="fileTab">
+    <span style="font-size:2em;">🐣</span>
+    <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp" />
+    <button id="generateBtn" onclick="generateFromFile()">✨ Generate Diagrams</button>
+  </div>
+
+  <div class="upload-card hidden" id="textTab" style="flex-direction:column; align-items:stretch;">
+    <textarea id="textInput" placeholder="Paste your documentation, notes, or process description here..."></textarea>
+    <button id="generateTextBtn" onclick="generateFromText()" style="align-self:flex-start;">✨ Generate Diagrams</button>
+  </div>
+
+  <p id="status"><span class="spinner" id="spinner"></span><span id="statusText"></span></p>
+
+  <div class="diagram-box">
+    <div class="diagram-header">
+      <div class="diagram-title"><span class="avatar flow">🐢</span> Flowchart</div>
+      <div class="btn-group">
+        <button class="small-btn" onclick="regenerate('flowchart')">🔁 Regenerate</button>
+        <button class="small-btn" onclick="downloadSVG('flowchart')">⬇️ SVG</button>
+        <button class="small-btn" onclick="downloadPNG('flowchart')">⬇️ PNG</button>
+      </div>
+    </div>
+    <div class="mermaid" id="flowchart"><p class="placeholder">Upload a doc to see your flowchart here ✨</p></div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="diagram-header">
+      <div class="diagram-title"><span class="avatar seq">🦊</span> Sequence Diagram</div>
+      <div class="btn-group">
+        <button class="small-btn" onclick="regenerate('sequenceDiagram')">🔁 Regenerate</button>
+        <button class="small-btn" onclick="downloadSVG('sequenceDiagram')">⬇️ SVG</button>
+        <button class="small-btn" onclick="downloadPNG('sequenceDiagram')">⬇️ PNG</button>
+      </div>
+    </div>
+    <div class="mermaid" id="sequenceDiagram"><p class="placeholder">Upload a doc to see your sequence diagram here ✨</p></div>
+  </div>
+
+  <div class="diagram-box">
+    <div class="diagram-header">
+      <div class="diagram-title"><span class="avatar arch">🦉</span> Architecture Diagram</div>
+      <div class="btn-group">
+        <button class="small-btn" onclick="regenerate('architecture')">🔁 Regenerate</button>
+        <button class="small-btn" onclick="downloadSVG('architecture')">⬇️ SVG</button>
+        <button class="small-btn" onclick="downloadPNG('architecture')">⬇️ PNG</button>
+      </div>
+    </div>
+    <div class="mermaid" id="architecture"><p class="placeholder">Upload a doc to see your architecture diagram here ✨</p></div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false });
+    let currentDocText = "";
+    let renderCounter = 0;
+
+    function switchTab(tab) {
+      document.getElementById("fileTab").classList.toggle("hidden", tab !== "file");
+      document.getElementById("textTab").classList.toggle("hidden", tab !== "text");
+      document.getElementById("tabFileBtn").classList.toggle("active", tab === "file");
+      document.getElementById("tabTextBtn").classList.toggle("active", tab === "text");
+    }
+
+    function setStatus(text, loading) {
+      document.getElementById("statusText").innerText = text;
+      document.getElementById("spinner").classList.toggle("active", !!loading);
+    }
+
+    function setButtonsDisabled(disabled) {
+      document.querySelectorAll(".small-btn").forEach(b => b.disabled = disabled);
+    }
+
+    function clearDiagrams() {
+      ["flowchart", "sequenceDiagram", "architecture"].forEach(id => {
+        document.getElementById(id).innerHTML = '<p class="placeholder">Drawing...</p>';
+      });
+      currentDocText = "";
+    }
+
+    async function handleGenerateResponse(promise, btn) {
+      btn.disabled = true;
+      setButtonsDisabled(true);
+      setStatus("Reading your content...", true);
+      clearDiagrams();
+
+      try {
+        const res = await promise;
+        const data = await res.json();
+
+        if (data.error) {
+          setStatus(friendlyError(data), false);
+          if (data.error === "parse_error" && data.raw) {
+            document.getElementById("flowchart").innerHTML = `
+              <div class="error-box">
+                <strong>⚠️ AI response wasn't in the expected format. Raw output:</strong>
+                <pre>${data.raw.replace(/</g, "&lt;")}</pre>
+              </div>`;
+          }
+          btn.disabled = false;
+          setButtonsDisabled(false);
+          return;
+        }
+
+        currentDocText = data.docText || "";
+        setStatus("Drawing your diagrams...", true);
+
+        await renderDiagram("flowchart", data.flowchart);
+        await renderDiagram("sequenceDiagram", data.sequenceDiagram);
+        await renderDiagram("architecture", data.architecture);
+
+        setStatus("Done! 🎉", false);
+      } catch (err) {
+        setStatus("Network hiccup — check your connection and try again.", false);
+        console.error(err);
+      }
+      btn.disabled = false;
+      setButtonsDisabled(false);
+    }
+
+    function generateFromFile() {
+      const fileInput = document.getElementById("fileInput");
+      const btn = document.getElementById("generateBtn");
+      if (!fileInput.files.length) { alert("Please choose a file first! 📎"); return; }
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      handleGenerateResponse(fetch("/generate", { method: "POST", body: formData, cache: "no-store" }), btn);
+    }
+
+    function generateFromText() {
+      const text = document.getElementById("textInput").value;
+      const btn = document.getElementById("generateTextBtn");
+      if (!text.trim()) { alert("Please paste some text first! ✍️"); return; }
+      handleGenerateResponse(
+        fetch("/generate-text", {
+          method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+          body: JSON.stringify({ text })
+        }), btn
+      );
+    }
+
+    async function regenerate(diagramType) {
+      if (!currentDocText) { alert("Generate diagrams first!"); return; }
+      setButtonsDisabled(true);
+      setStatus(`Redrawing ${diagramType}...`, true);
+
+      try {
+        const res = await fetch("/regenerate", {
+          method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+          body: JSON.stringify({ diagramType, docText: currentDocText })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          setStatus(friendlyError(data), false);
+          setButtonsDisabled(false);
+          return;
+        }
+
+        setStatus("Updated! 🎉", false);
+        await renderDiagram(diagramType, data.code);
+      } catch (err) {
+        setStatus("Network hiccup — try again.", false);
+        console.error(err);
+      }
+      setButtonsDisabled(false);
+    }
+
+    function friendlyError(data) {
+      if (data.error === "rate_limit") return "⏳ " + data.message;
+      if (data.error === "empty_doc") return "😕 " + (data.message || "No text found.");
+      if (data.error === "low_content") return "😕 " + (data.message || "Not enough text found.");
+      if (data.error === "extract_error") return "😕 " + (data.message || "Couldn't read that file.");
+      if (data.error === "parse_error") return "⚠️ AI response wasn't formatted right — see details below.";
+      return "Something went wrong — try again.";
+    }
+
+    const diagramTypeMap = {
+      flowchart: "flowchart",
+      sequenceDiagram: "sequenceDiagram",
+      architecture: "architecture"
+    };
+
+    async function renderDiagram(elementId, code, isRetry) {
+      const el = document.getElementById(elementId);
+      el.removeAttribute("data-processed");
+      renderCounter++;
+      const uniqueId = `${elementId}_${Date.now()}_${renderCounter}`;
+
+      try {
+        const { svg } = await mermaid.render(uniqueId, code);
+        el.innerHTML = svg;
+      } catch (err) {
+        console.error("Mermaid render error for", elementId, err);
+
+        // Auto-retry once by regenerating this specific diagram, silently
+        if (!isRetry && currentDocText) {
+          try {
+            const res = await fetch("/regenerate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              cache: "no-store",
+              body: JSON.stringify({ diagramType: diagramTypeMap[elementId], docText: currentDocText })
+            });
+            const data = await res.json();
+            if (!data.error && data.code) {
+              await renderDiagram(elementId, data.code, true); // retry, mark as retry so we don't loop forever
+              return;
+            }
+          } catch (retryErr) {
+            console.error("Auto-retry failed for", elementId, retryErr);
+          }
+        }
+
+        // Retry also failed (or wasn't possible) — show the error box
+        el.innerHTML = `
+          <div class="error-box">
+            <strong>⚠️ Couldn't render this diagram.</strong>
+            <p>Paste this into <a href="https://mermaid.live" target="_blank">mermaid.live</a> to debug:</p>
+            <pre>${code}</pre>
+          </div>`;
+      } finally {
+        document.querySelectorAll(`body > [id*="${uniqueId}"]`).forEach(stray => stray.remove());
+      }
+    }
+
+    function downloadSVG(elementId) {
+      const svgEl = document.querySelector(`#${elementId} svg`);
+      if (!svgEl) { alert("Nothing to download yet!"); return; }
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([svgData], { type: "image/svg+xml" });
+      triggerDownload(URL.createObjectURL(blob), `${elementId}.svg`);
+    }
+
+    function downloadPNG(elementId) {
+      const svgEl = document.querySelector(`#${elementId} svg`);
+      if (!svgEl) { alert("Nothing to download yet!"); return; }
+      const svgData = new XMLSerializer().serializeToString(svgEl);
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        const bbox = svgEl.getBoundingClientRect();
+        canvas.width = bbox.width * 2;
+        canvas.height = bbox.height * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((blob) => triggerDownload(URL.createObjectURL(blob), `${elementId}.png`));
+      };
+      img.src = url;
+    }
+
+    function triggerDownload(href, filename) {
+      const a = document.createElement("a");
+      a.href = href; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  </script>
+</body>
+</html>
